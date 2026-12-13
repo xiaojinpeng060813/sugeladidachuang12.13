@@ -1,4 +1,14 @@
 <script setup lang="ts">
+import { allowed, user, save, signOut } from "./api/client";
+import { ElMessage } from "element-plus";
+async function logout() {
+  try {
+    await save("/logout", {});
+    signOut();
+  } catch {
+    ElMessage.error("退出失败，请重试");
+  }
+}
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { ElDrawer, ElConfigProvider } from "element-plus";
@@ -84,11 +94,15 @@ store.check();
           <details ref="account" class="account">
             <summary aria-label="访客菜单">
               <span class="avatar"><UserRound /></span
-              ><span class="visitor">访客</span><ChevronDown />
+              ><span class="visitor">{{ user?.name || "访客" }}</span
+              ><ChevronDown />
             </summary>
             <div class="card menu">
+              <button v-if="user" @click="logout">退出登录</button>
               <RouterLink
-                v-for="item in pages.filter((p) => p.group === '个人中心')"
+                v-for="item in pages.filter(
+                  (p) => p.group === '个人中心' && allowed(p.path),
+                )"
                 :to="item.path"
                 :key="item.path"
                 >{{ item.title }}</RouterLink
@@ -97,7 +111,7 @@ store.check();
           </details>
         </header>
         <main :class="{ wide: page.path === '/chat' }">
-          <RouterView :key="page.path" />
+          <RouterView :key="route.fullPath" />
         </main>
       </div></div
   ></ElConfigProvider>

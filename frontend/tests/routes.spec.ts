@@ -1,4 +1,15 @@
 import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
+async function login(page: Page) {
+  const r = await page.request.post("/api/login", {
+    data: { username: "demo_admin", password: process.env.TEST_PASSWORD },
+  });
+  expect(r.ok()).toBeTruthy();
+  await page.addInitScript(
+    (token) => sessionStorage.setItem("session", token),
+    (await r.json()).token as string,
+  );
+}
 import { pages } from "../src/catalog";
 for (const [width, height] of [
   [1440, 960],
@@ -7,6 +18,7 @@ for (const [width, height] of [
 ]) {
   test("navigation " + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
+    await login(page);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => {
@@ -21,6 +33,7 @@ for (const [width, height] of [
     expect(pages.filter((p) => p.management)).toHaveLength(20);
     expect(new Set(pages.map((p) => p.path)).size).toBe(36);
     for (const item of pages) {
+      if (["/login", "/register"].includes(item.path)) continue;
       if (item.path === "/") {
         if (width <= 1000) await page.getByLabel("打开导航").click();
         await page.locator('nav:visible .links a[href="/"]').click();
@@ -58,6 +71,7 @@ for (const [width, height] of [
   });
 }
 test("session and evidence", async ({ page }) => {
+  await login(page);
   await page.goto("/");
   await page.keyboard.press("Tab");
   expect(
@@ -94,10 +108,67 @@ test("connection failure and retry", async ({ page }) => {
   await expect(page.locator(".health")).toHaveText("服务在线");
 });
 test("draft replacement requires confirmation", async ({ page }) => {
+  await login(page);
   await page.goto("/chat");
   await page.locator("textarea").first().fill("临时草稿");
   await page.locator('nav .links a[href="/"]').click();
   await page.getByText("开始新问题").click();
   await page.getByText("清空并开始").click();
   await expect(page.locator("textarea").first()).toHaveValue("");
+});
+test("student registration and math history", async ({ page }) => {
+  const name = "demo" + Date.now();
+  await page.goto("/register");
+  const form = page.locator("form");
+  await form.getByLabel("用户名").fill(name);
+  await form
+    .locator("input[type=password]")
+    .first()
+    .fill(process.env.TEST_PASSWORD!);
+  await form.getByLabel("确认密码").fill(process.env.TEST_PASSWORD!);
+  await form.getByRole("button").click();
+  await expect(page.locator("h1")).toHaveText("登录");
+  await form.getByLabel("用户名").fill(name);
+  await form.getByLabel("密码").fill(process.env.TEST_PASSWORD!);
+  await form.getByRole("button").click();
+  await page.getByText("开始新问题").click();
+  await page
+    .locator("textarea")
+    .first()
+    .fill("测试 $x^2$ $$y^2$$ $\\badcommand$ <b>文字</b>");
+  await page.getByText("发送问题").click();
+  await expect(page.locator(".bubble")).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator(".bubble .katex")).toHaveCount(2);
+  await expect(page.locator(".mine")).toContainText("<b>文字</b>");
+  await expect(page.locator(".mine")).toContainText("badcommand");
+  await page.goto("/history");
+  await page.locator(".entry a").click();
+  await expect(page.locator(".bubble").last()).toContainText("模拟模式");
+  await page.goto("/admin/users");
+  await expect(page.locator("h1")).toHaveText("学习首页");
+  await page.locator(".account summary").click();
+  await page.getByText("退出登录").click();
+  await expect(page.locator("h1")).toHaveText("登录");
+});
+test("manage library", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/courses");
+  const dialog = page.locator(".el-dialog:visible");
+  for (const [label, name, next] of [
+    ["课程", "演示课程", "查看章节"],
+    ["章节", "演示章节", "查看题目"],
+    ["题目", "演示题目", ""],
+  ]) {
+    await page.getByText("新增" + label).click();
+    await dialog.locator("textarea").first().fill(name);
+    if (label === "课程") await dialog.getByLabel("课程代码").fill("DEMO");
+    await dialog.getByText("保存", { exact: true }).click();
+    await expect(page.locator(".entry").first()).toContainText(name);
+    if (next) await page.getByText(next).first().click();
+  }
+  await page.getByText("编辑").first().click();
+  await dialog.getByLabel("状态").selectOption({ label: "停用" });
+  await dialog.getByText("保存", { exact: true }).click();
+  await expect(page.locator(".entry").first()).toContainText("已停用");
 });

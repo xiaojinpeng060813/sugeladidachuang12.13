@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { allowed } from "../api/client";
 import { computed } from "vue";
 import { pages, type Page } from "../catalog";
 import { Settings, ArrowLeftRight, ChevronDown } from "@lucide/vue";
@@ -7,7 +8,9 @@ const groups = computed(() =>
   [
     ...new Set(
       pages
-        .filter((p) => p.management === props.page.management)
+        .filter(
+          (p) => allowed(p.path) && p.management === props.page.management,
+        )
         .map((p) => p.group),
     ),
   ].filter((g) => g !== "个人中心"),
@@ -26,7 +29,9 @@ const groups = computed(() =>
       >
         <summary>{{ group }}<ChevronDown v-if="page.management" /></summary>
         <RouterLink
-          v-for="item in pages.filter((p) => p.group === group)"
+          v-for="item in pages.filter(
+            (p) => allowed(p.path) && p.group === group,
+          )"
           :key="item.path"
           :to="item.path"
           ><component :is="item.icon" />{{ item.title }}</RouterLink
@@ -37,7 +42,9 @@ const groups = computed(() =>
       <RouterLink v-if="!page.management" to="/settings"
         ><Settings />个人设置</RouterLink
       >
-      <RouterLink :to="page.management ? '/' : '/admin'"
+      <RouterLink
+        v-if="allowed('/admin')"
+        :to="page.management ? '/' : '/admin'"
         ><ArrowLeftRight />切换至{{
           page.management ? "学生" : "管理"
         }}端</RouterLink

@@ -1,6 +1,28 @@
 # 数知学伴 · 基于苏格拉底式对话的大学生数学智能学伴系统
 
-第 01 阶段为访客可浏览的 UI 与工程基础。只调用本地健康接口，无需账号、教材、外部模型或密钥。目标和草稿在内存中，刷新后清空。所有管理页均可访问，请勿接入真实学生数据或将开发服务器公开。
+第 02 阶段支持账号、多角色、课程题库和持久会话。默认开发模拟模式，仅用于测试。仓库里的 phase01.zip 是历史快照，请使用当前源码。项目根目录应直接包含 frontend 和 backend。
+
+## Windows PowerShell 快速启动
+
+用 VS Code 打开上述根目录。首次执行以下命令。已有本地配置时先核对 DATABASE_URL。升级前按 docs/DATABASE.md 备份。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m flask --app backend.app db upgrade
+npm.cmd --prefix frontend ci
+.\.venv\Scripts\python.exe -m flask --app backend.app run --port 5000
+```
+
+第二个终端在同一根目录执行 `npm.cmd --prefix frontend run dev`。浏览器访问 http://127.0.0.1:3000/register 。后续启动只需两个 run 命令。
+
+## 身份和模型
+
+公开注册为学生。首次管理账号由操作者在根目录执行 `.\.venv\Scripts\python.exe -m flask --app backend.app init-admin myadmin`，Bash 使用 `bash scripts/api.sh init-admin myadmin`，按提示输入密码两次。用户名 3–32 位英文字母、数字、下划线，密码 8–128 位含字母和数字。无自动账号或预置题目。开发演示账号建议使用 demo_ 前缀。
+
+登录管理员账号后从管理端用户管理分配教师或研究人员角色，可多选。教师可创建课程，管理员也可填写教师 ID 指派课程。点查看章节、新增章节、查看题目、新增题目。学生通过课程知识浏览。研究业务待 06。修改角色后目标用户需重新登录。
+
+默认无需模型密钥。开发环境模拟回复会写入历史并标记 mock。真实配置和计费边界见 docs/ai/AI_DESIGN.md。详见 docs/progress/PHASE02.md。
 
 ## 本地启动
 Linux 或 macOS Bash，Python 3.12（含 venv 和 pip），Node.js 22.12+（本次使用 24），npm 11。首次安装需访问 PyPI 与 npm。进入项目根目录后执行以下命令。已有 .env 时保留原文件，先确认 DATABASE_URL 为本地开发库。
@@ -22,7 +44,7 @@ npm --prefix frontend run dev
 根目录 .env 可省略。DATABASE_URL 留空使用 data/learning.sqlite，LOG_LEVEL 默认为 INFO。VITE_API_BASE 为浏览器可见的相对接口前缀 /api，API_PROXY 仅用于开发代理，指向本地 Flask。所有 VITE_ 变量都可能进入浏览器，严禁写入密钥。
 
 ## 验证
-先启动两个服务，再在根目录运行。已安装 Chromium 时可使用下方命令，否则先进入 frontend 执行 npx playwright install chromium，回到根目录并去掉 CHROMIUM_PATH 前缀。
+健康检查需要两个服务。浏览器测试脚本另启隔离服务，需 Bash。已安装 Chromium 时可使用下方命令，否则先进入 frontend 执行 npx playwright install chromium，回到根目录并去掉 CHROMIUM_PATH 前缀。
 
 ```bash
 curl -f http://127.0.0.1:5000/api/health
@@ -31,7 +53,7 @@ bash scripts/api.sh db current
 (cd backend && ../.venv/bin/python -m pytest -q)
 npm --prefix frontend run typecheck
 npm --prefix frontend run build
-CHROMIUM_PATH=/usr/bin/chromium npm --prefix frontend test
+CHROMIUM_PATH=/usr/bin/chromium bash scripts/browser-test.sh
 ```
 
 ## 故障定位

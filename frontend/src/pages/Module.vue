@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { allowed } from "../api/client";
 import { ref } from "vue";
 import Heading from "../components/Heading.vue";
 import Status from "../components/Status.vue";
@@ -7,9 +8,7 @@ defineProps<{ page: Page }>();
 const keyword = ref("");
 </script>
 <template>
-  <Heading :page
-    ><span class="tag">第 0{{ page.phase }} 阶段接入</span></Heading
-  >
+  <Heading :page><span class="tag">业务尚未接入</span></Heading>
   <section class="card module" v-if="page.management">
     <div class="filters">
       <label>关键词<input disabled placeholder="业务接入后可搜索" /></label
@@ -45,30 +44,13 @@ const keyword = ref("");
       </tbody>
     </table>
   </section>
-  <section
-    class="card module auth"
-    v-else-if="['/register', '/login'].includes(page.path)"
-  >
-    <h2>{{ page.description }}</h2>
-    <p>身份服务尚未接入，表单不可用。</p>
-    <label>账号<input disabled placeholder="邮箱或学号" /></label
-    ><label>密码<input type="password" disabled /></label
-    ><label v-if="page.path === '/register'"
-      >确认密码<input type="password" disabled
-    /></label>
-    <RouterLink
-      class="secondary"
-      :to="page.path === '/login' ? '/register' : '/login'"
-      >{{ page.path === "/login" ? "前往注册" : "返回登录" }}</RouterLink
-    >
-  </section>
   <section class="card module" v-else-if="page.path === '/help'">
     <h2>如何使用学习空间？</h2>
     <p>
       首页可设置临时目标。打开 AI 智能学伴，输入题目、步骤或 LaTeX
       公式并预览。刷新页面会清除草稿。
     </p>
-    <p>当前为访客界面，切换管理端仅供浏览。反馈提交尚未接入。</p>
+    <p>管理入口按账号权限显示。反馈提交尚未接入。</p>
     <label
       >查找页面<input
         type="search"
@@ -77,14 +59,20 @@ const keyword = ref("");
     /></label>
     <div class="actions">
       <RouterLink
-        v-for="item in pages.filter((p) => p.title.includes(keyword.trim()))"
+        v-for="item in pages.filter(
+          (p) => allowed(p.path) && p.title.includes(keyword.trim()),
+        )"
         :key="item.path"
         class="secondary"
         :to="item.path"
         >{{ item.title }}</RouterLink
       >
     </div>
-    <p v-if="!pages.some((p) => p.title.includes(keyword.trim()))">
+    <p
+      v-if="
+        !pages.some((p) => allowed(p.path) && p.title.includes(keyword.trim()))
+      "
+    >
       未找到匹配页面
     </p>
   </section>

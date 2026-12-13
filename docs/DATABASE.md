@@ -24,3 +24,6 @@ old=$(mktemp -d data/old.XXXXXX) && mv data/learning.sqlite* "$old/" && bash scr
 
 恢复前同样先停服、备份并移走当前库及日志。将选定的备份复制为 data/learning.sqlite，执行 db current 后执行 db upgrade，检查健康接口。若版本超前需切换到匹配代码。备份不得提交。
 未来迁移 PostgreSQL 时另装 psycopg，设置 DATABASE_URL 为 postgresql+psycopg 格式，验证类型、约束、事务和数据转移。修改连接不会自动搬迁数据。
+
+## 02 设计
+0002_business.py 在 0001 上新增九表。账号一对多登录、会话和所负责课程。课程下设章节，章节下设题目。会话包含调用与消息，每次调用关联一条用户消息和至多一条成功回复。角色保存为受服务端枚举校验的 JSON 数组。停用保留关联和历史。索引和字段详见 database/DATA_DICTIONARY.md。降级至 0001 会移除全部九表，仅在隔离副本操作。

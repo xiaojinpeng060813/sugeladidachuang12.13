@@ -12,3 +12,6 @@
 |交付|README、迁移与接口文档、清单、测试、交接|见同目录 PAGES 和 testing/TEST_REPORT|
 
 业务数据与研究数据均未产生。未接入的能力详见 KNOWN_ISSUES。
+
+## 第 02 阶段
+本地业务与测试已实施，详见 PHASE02.md。真实模型联调 PENDING_EXTERNAL。试用与安全评审 PENDING_REVIEW。PAGES.md 保留第一阶段基线。

@@ -16,6 +16,11 @@ def create_app(overrides=None):
     (ROOT / "data").mkdir(exist_ok=True)
     db.init_app(app)
     Migrate(app, db, directory=str(ROOT / "backend" / "migrations"))
+    from .api import library, chat
+    from .api.auth import init_admin
+
+    app.cli.add_command(init_admin)
+    app.config["MAX_CONTENT_LENGTH"] = 65536
     app.register_blueprint(api)
     app.register_error_handler(Exception, handle_error)
     return app

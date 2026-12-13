@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+export DATABASE_URL="sqlite:///$tmp/test.sqlite" AI_MODE=mock APP_ENV=development AI_KEY=''
+export TEST_PASSWORD="Demo$(.venv/bin/python -c 'import secrets;print(secrets.token_hex(16))')9"
+bash scripts/api.sh db upgrade
+printf '%s\n%s\n' "$TEST_PASSWORD" "$TEST_PASSWORD" | bash scripts/api.sh init-admin demo_admin
+bash scripts/api.sh run --port 5117 >"$tmp/api.log" 2>&1 &
+api=$!
+API_PROXY=http://127.0.0.1:5117 frontend/node_modules/.bin/vite frontend --config frontend/vite.config.ts --port 3117 >"$tmp/ui.log" 2>&1 &
+ui=$!
+trap 'kill "$api" "$ui" 2>/dev/null || true' EXIT
+sleep 2
+kill -0 "$api" "$ui"
+curl -fsS http://127.0.0.1:3117/api/health
+TEST_URL=http://127.0.0.1:3117 npm --prefix frontend test

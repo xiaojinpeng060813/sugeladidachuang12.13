@@ -5,3 +5,6 @@ frontend/src/main.ts 根据 catalog.ts 建立 history 路由。App.vue 提供头
 styles/base.css 的 :root 管理颜色、字体、行高、字号、间距、圆角、阴影、图标、控件和单元格。沿用需求主色、背景及状态色，小字错误用更深的 #b52323。状态同时显示文字，焦点有描边。1000px 及以下改抽屉，1150px 及以下对话变单栏，820px 和 620px 调整首页密度。长公式在专用容器滚动。插图为本地生成的数学曲面和书本图形，不表达真实指标。
 
 backend/app 工厂装配 config、models、api、services 和 utils。services/health.py 验证数据库。backend/migrations 由 Flask-Migrate 管理。scripts 负责开发初始化和 Flask CLI。data 仅限本地，deployment 保留生产部署边界。
+
+## 第 02 阶段
+main.ts 进行身份恢复和导航守卫，api/client.ts 管理标签页凭证。Account、Desk、Library 复用现有页面布局，Thread 负责调用和历史。后端 api/auth.py 的蓝图钩子统一认证，library.py 管理资源范围，chat.py 管理会话事务，services/ai.py 封装外部调用。权限与模型配置详见 progress/DECISIONS.md 和 ai/AI_DESIGN.md。

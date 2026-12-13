@@ -88,7 +88,7 @@ function save() {
         <button class="primary" @click="start"><Plus />开始新问题</button>
         <RouterLink
           class="secondary"
-          :to="store.hasDraft ? '/chat' : '/records'"
+          :to="store.hasDraft ? '/chat' : '/history'"
           ><Play />继续学习</RouterLink
         >
       </div>

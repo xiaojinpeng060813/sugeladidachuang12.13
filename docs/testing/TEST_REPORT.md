@@ -32,3 +32,20 @@ Linux，Node 24.22.3，npm 11.19.1，Python 3.12.14，系统 Chromium。命令�
 - 已有草稿时新问题替换确认通过。
 
 未验证实体设备、跨浏览器、完整键盘及读屏流程、性能、生产部署、PostgreSQL 与后续业务。视口断言不能替代人工可用性评审。
+
+## 2026-12-13 第 02 阶段
+
+基线 main 937d578，工作区干净，原 pytest 4 通过，npm --prefix frontend run typecheck 成功，bash scripts/api.sh db current 为 0001。无总纲和代理指令文件。沿用既有锁与环境。
+
+|实际命令|结果|
+|---|---|
+|bash scripts/api.sh db migrate --rev-id 0002 -m business、bash scripts/api.sh db upgrade、bash scripts/api.sh db check|生成九表并升级，模型无差异|
+|在 backend 执行 ../.venv/bin/python -m pytest -q|最终 9 通过，16.02 秒。测试从 0001 升级，独立旧表标记仍可读|
+|npm --prefix frontend run typecheck|通过|
+|npm --prefix frontend run build|通过，25.28 秒|
+|CHROMIUM_PATH=/usr/bin/chromium bash scripts/browser-test.sh|最终 8 通过，47.9 秒。独立 SQLite、随机管理员凭证、Flask 5117 和 Vite 3117，代理 health 返回 ok|
+|git diff --check|未发现空白错误|
+
+后端验证注册、哈希、失败登录、过期与撤销、角色注入、学生越权、跨会话、跨课程、角色审计、内容筛选分页、消息顺序、长度、模式隔离、真实未配置失败与用量未知。服务替身测试两种响应格式、超时、错误、无效响应和一次重试。浏览器在 1440×960、768×1024、390×844 检查已登录账号 34 个入口及宽度，注册登录另测。覆盖临时目标、长公式、草稿、断线重试、证据入口、模拟消息刷新、非法公式回退、HTML 文本、权限跳转、登出、管理端录课和停用题目。
+
+开发时模板引号和编辑脚本转义错误已修复。首轮 pytest 8 通过但有 12 条迁移弃用警告，改用 db.engine 后复跑无此警告。首次浏览器 7 通过，增加管理录题后 8 通过。终端颜色提示不影响结果。真实外部模型 PENDING_EXTERNAL，未产生费用。未实测供应商 HTTPS、真实费用、部署、Windows、PostgreSQL 或真实学生数据升级。其他未覆盖操作见 PHASE02.md。

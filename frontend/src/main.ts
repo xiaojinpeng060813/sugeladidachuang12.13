@@ -1,3 +1,8 @@
+import { allowed, user, request, type User } from "./api/client";
+import { ElMessage } from "element-plus";
+import Account from "./pages/Account.vue";
+import Library from "./pages/Library.vue";
+import Desk from "./pages/Desk.vue";
 import { createApp, type Component } from "vue";
 import { createPinia } from "pinia";
 import { createRouter, createWebHistory } from "vue-router";
@@ -12,6 +17,20 @@ import "element-plus/theme-chalk/el-drawer.css";
 import "element-plus/theme-chalk/base.css";
 import "./styles/base.css";
 const views: Record<string, Component> = {
+  "/login": Account,
+  "/register": Account,
+  "/settings": Account,
+  "/courses": Library,
+  "/chapters": Library,
+  "/practice": Library,
+  "/admin/courses": Library,
+  "/admin/questions": Library,
+  "/admin": Desk,
+  "/admin/users": Desk,
+  "/admin/roles": Desk,
+  "/admin/logs": Desk,
+  "/admin/models": Desk,
+  "/history": Desk,
   "/": Home,
   "/chat": () => import("./pages/Chat.vue"),
   "/profile": () => import("./pages/Profile.vue"),
@@ -28,6 +47,21 @@ const router = createRouter({
     })),
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
+});
+router.beforeEach(async (to) => {
+  if (!user.value && sessionStorage.getItem("session")) {
+    try {
+      user.value = await request<User>("/me");
+    } catch {
+      ElMessage.error("无法恢复登录，请重试");
+    }
+  }
+  if (!user.value && !["/", "/login", "/register", "/help"].includes(to.path))
+    return "/login";
+  if (!allowed(to.path)) {
+    ElMessage.warning("当前账号无法访问该页面");
+    return "/";
+  }
 });
 router.afterEach((to) => {
   document.title = String(to.name) + " · 数知学伴";
