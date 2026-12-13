@@ -15,3 +15,16 @@
 |message|conversation_id → conversation，invocation_id → invocation，role user/assistant，content 文本，kind text_latex，mode，status pending/failed/ok，按 id 定序|
 
 模式 mock/real。费用无可信来源，不存估算。模拟记录不可用于正式研究。
+
+## 03 新表
+除 fragment 外均含 course_id 和 actor 外键。material、entry、vertex、edge、benchmark 共享 active、updated、version、status、data JSON。外键及状态建索引。记录 ID 与创建时间沿用 Base。
+
+|表|扩展字段与约束|
+|---|---|
+|material|每版本一行，name 与 version 同课唯一，digest 同课唯一，storage 唯一，chapter_id 可空，demo、error，data 存授权、来源、MIME、大小、解析版本和缺页|
+|fragment|material_id 与 position 联合唯一，content、digest、locator 含位置/偏移/标题，searchable 为发布必要条件|
+|entry|fragment_id、generated、data 结构化知识、vector 可空含模型与单位向量、index_state|
+|vertex / edge|entry_id 依据，节点名和备注在 data，边 start/end 指向节点，kind 关系类型|
+|record|kind、subject 索引，按类别指向知识、资料、片段、图谱或评估，data 为版本快照或任务审计|
+|search_run|summary 查询哈希，data 含过滤、排序、来源、配置、错误|
+|benchmark|query 查询文本，data 保存章节、人工相关 ID；运行与核验见 record|

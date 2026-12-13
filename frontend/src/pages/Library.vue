@@ -130,6 +130,11 @@ load();
       >
       <MathText :text="r.name" />
       <p>{{ r.description }}</p>
+      <RouterLink
+        v-if="!manage && !questions && !chapters"
+        :to="'/graph?course=' + r.id"
+        >搜索知识与图谱</RouterLink
+      >
       <details v-if="manage && questions">
         <summary>参考答案和解析</summary>
         <MathText :text="(r.answer || '') + '\n' + (r.explanation || '')" />

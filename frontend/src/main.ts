@@ -17,6 +17,11 @@ import "element-plus/theme-chalk/el-drawer.css";
 import "element-plus/theme-chalk/base.css";
 import "./styles/base.css";
 const views: Record<string, Component> = {
+  "/graph": () => import("./pages/Knowledge.vue"),
+  "/admin/books": () => import("./pages/Knowledge.vue"),
+  "/admin/entries": () => import("./pages/Knowledge.vue"),
+  "/admin/review": () => import("./pages/Knowledge.vue"),
+  "/admin/graph": () => import("./pages/Knowledge.vue"),
   "/login": Account,
   "/register": Account,
   "/settings": Account,

@@ -49,3 +49,12 @@ Linux，Node 24.22.3，npm 11.19.1，Python 3.12.14，系统 Chromium。命令�
 后端验证注册、哈希、失败登录、过期与撤销、角色注入、学生越权、跨会话、跨课程、角色审计、内容筛选分页、消息顺序、长度、模式隔离、真实未配置失败与用量未知。服务替身测试两种响应格式、超时、错误、无效响应和一次重试。浏览器在 1440×960、768×1024、390×844 检查已登录账号 34 个入口及宽度，注册登录另测。覆盖临时目标、长公式、草稿、断线重试、证据入口、模拟消息刷新、非法公式回退、HTML 文本、权限跳转、登出、管理端录课和停用题目。
 
 开发时模板引号和编辑脚本转义错误已修复。首轮 pytest 8 通过但有 12 条迁移弃用警告，改用 db.engine 后复跑无此警告。首次浏览器 7 通过，增加管理录题后 8 通过。终端颜色提示不影响结果。真实外部模型 PENDING_EXTERNAL，未产生费用。未实测供应商 HTTPS、真实费用、部署、Windows、PostgreSQL 或真实学生数据升级。其他未覆盖操作见 PHASE02.md。
+
+## 03 隔离验收
+Linux Python 3.12，临时 SQLite 和自编样例。开发前 9 项后端、类型检查与构建通过，db current 0002。未改开发库。
+- .venv/bin/python -m pip install pypdf python-docx Pillow，pip check 依赖一致。
+- bash scripts/api.sh db migrate --rev-id 0003 -m knowledge 生成 8 表。临时 DATABASE_URL 下执行 bash scripts/api.sh db upgrade 0002，插入测试课程，db upgrade 0003、db downgrade 0002、db upgrade 0003、db check。各轮旧课程可读，PRAGMA foreign_key_check 无异常，模型无待迁移差异。
+- backend 下 ../.venv/bin/python -m pytest -q --tb=short 首次 11 通过 2 失败，Benchmark.query 覆盖 ORM 属性，改成 prompt 映射后 13 通过，新增版本和协议测试后 16 通过，8.19 秒。含 PDF、混合页、DOCX、TXT、MD、PNG、JPEG、损坏、重复、大小、路径、权限、重试、审核与停用、循环、降级和人工指标算例。
+- npm --prefix frontend run typecheck 与 npm --prefix frontend run build 成功，构建 25.53 秒。
+- CHROMIUM_PATH=/usr/bin/chromium bash scripts/browser-test.sh 原 8 项通过，加入上传、审核、降级检索及真实文件定位后 9 项通过，54.7 秒。含 1440、768、390 宽度导航和代理 health。颜色和非交互密码提示警告未影响运行。
+- git diff --check 通过。真实模型、向量、OCR、真实教材、人工质量集、实体 Windows 和生产负载未验证。图谱编辑、索引和人工核验表单未逐项浏览器点击。

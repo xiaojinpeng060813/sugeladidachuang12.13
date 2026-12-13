@@ -40,3 +40,22 @@ POST /api/sessions/3/messages
 201
 {"ok":true}
 ```
+
+## 03 前缀 /api/kb/{课程ID}
+沿用 Bearer。读者为启用公共课程的已登录账号，维护者限管理员及课程负责教师。GET 根路径返回 items、vertices、edges、paths；?manage=1 限维护者，附 docs、chunks、candidates、history、runs、benchmarks 及枚举。GET /file/{资料ID} 为维护者附件下载。
+
+以下为 POST，除 search 对读者开放外均限维护者。默认返回 200，新增资料 201。状态 409 表示重复或版本冲突，412 服务或授权不足，415 文件不符，422 条件不齐、演示发布或先修环，502 外部失败。
+
+|路径|输入及结果|
+|---|---|
+|/upload|multipart file、rights=yes、source、可选 chapter 和 demo=yes → id|
+|/parse/{id}、/archive/{id}|空对象 → status 或 ok|
+|/extract|fragment、consent=true → 候选 id|
+|/entry|fragment、data（名称、类型、内容、来源类型必填，其余见 fields），修订带 id、version → id|
+|/review|id、version、status、reason → id|
+|/graph|edge 布尔、entry_id、kind、status、notes、节点 label 或关系 start/end，修订带 id、version → id|
+|/index|consent=true 或 reset=true → count|
+|/search|q 1–500，chapter 可选，mode 关键词/混合/语义，k 1–30 → id、mode、error、results、related|
+|/evaluate|q、可选 chapter、labels 相关 ID 数组创建标注；id、k、mode 执行返回检索及 metrics；run 检索 ID、judgments 布尔字典登记人工核验|
+
+示例请求 POST /api/kb/1/search，JSON 为 `{"q":"连续","mode":"混合","k":5}`。未配向量且未命中时 mode 为关键词降级，error 为语义服务未配置，results 为空数组。

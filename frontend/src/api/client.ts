@@ -20,7 +20,15 @@ export function allowed(path: string) {
   return (
     r.includes("admin") ||
     (r.includes("teacher") &&
-      ["/admin", "/admin/courses", "/admin/questions"].includes(path)) ||
+      [
+        "/admin",
+        "/admin/courses",
+        "/admin/questions",
+        "/admin/books",
+        "/admin/entries",
+        "/admin/review",
+        "/admin/graph",
+      ].includes(path)) ||
     (r.includes("researcher") &&
       ["/admin", "/admin/projects", "/admin/export"].includes(path))
   );
@@ -37,7 +45,8 @@ export async function request<T>(
   const token = sessionStorage.getItem("session");
   const headers = new Headers(options.headers);
   if (token) headers.set("Authorization", "Bearer " + token);
-  if (options.body) headers.set("Content-Type", "application/json");
+  if (options.body && !(options.body instanceof FormData))
+    headers.set("Content-Type", "application/json");
   const res = await fetch((import.meta.env.VITE_API_BASE || "/api") + path, {
     signal: AbortSignal.timeout(options.body ? 75000 : 6000),
     ...options,
@@ -58,11 +67,15 @@ export async function request<T>(
       403: "无权限执行此操作",
       404: "记录不存在或不可访问",
       409: "记录冲突，请检查重复项或刷新页面",
-      413: "输入过长",
+      412: "未配置服务、缺少授权或演示资料不可抽取",
+      413: "输入过长或文件超过 8 MiB",
+      415: "文件类型与内容不符或不支持",
+      422: "请检查定理条件、公式、演示标记或先修循环",
       502: "模型调用失败，请检查配置或稍后重试",
     };
     throw Error(errors[res.status] || "请求失败 " + res.status);
   }
+  if (path.includes("/file/")) return (await res.blob()) as T;
   return res.json();
 }
 export function save<T>(path: string, data: unknown, method = "POST") {

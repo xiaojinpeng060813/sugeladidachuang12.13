@@ -15,3 +15,6 @@
 
 ## 第 02 阶段
 本地业务与测试已实施，详见 PHASE02.md。真实模型联调 PENDING_EXTERNAL。试用与安全评审 PENDING_REVIEW。PAGES.md 保留第一阶段基线。
+
+## 03
+本地导入、审核、检索、图谱和标注工具已实现，验收与外部限制见 PHASE03.md。

@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
+export PRIVATE_DIR="$tmp/files" EMBED_ENABLED=no
 export DATABASE_URL="sqlite:///$tmp/test.sqlite" AI_MODE=mock APP_ENV=development AI_KEY=''
 export TEST_PASSWORD="Demo$(.venv/bin/python -c 'import secrets;print(secrets.token_hex(16))')9"
 bash scripts/api.sh db upgrade

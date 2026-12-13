@@ -27,3 +27,18 @@ old=$(mktemp -d data/old.XXXXXX) && mv data/learning.sqlite* "$old/" && bash scr
 
 ## 02 设计
 0002_business.py 在 0001 上新增九表。账号一对多登录、会话和所负责课程。课程下设章节，章节下设题目。会话包含调用与消息，每次调用关联一条用户消息和至多一条成功回复。角色保存为受服务端枚举校验的 JSON 数组。停用保留关联和历史。索引和字段详见 database/DATA_DICTIONARY.md。降级至 0001 会移除全部九表，仅在隔离副本操作。
+
+## 03 新增 0003_knowledge
+SQLite 文件与 PRIVATE_DIR 同步备份，先停服务。升级使用原 db upgrade。归档保留文件及审计，降级删除本阶段表，仅限临时库。索引见迁移和数据字典。
+```mermaid
+erDiagram
+course ||--o{ material : owns
+material ||--o{ fragment : contains
+fragment ||--o{ entry : grounds
+entry ||--o{ vertex : supports
+entry ||--o{ edge : verifies
+vertex ||--o{ edge : endpoints
+course ||--o{ record : audits
+course ||--o{ search_run : retrieves
+course ||--o{ benchmark : labels
+```

@@ -8,3 +8,6 @@ backend/app 工厂装配 config、models、api、services 和 utils。services/h
 
 ## 第 02 阶段
 main.ts 进行身份恢复和导航守卫，api/client.ts 管理标签页凭证。Account、Desk、Library 复用现有页面布局，Thread 负责调用和历史。后端 api/auth.py 的蓝图钩子统一认证，library.py 管理资源范围，chat.py 管理会话事务，services/ai.py 封装外部调用。权限与模型配置详见 progress/DECISIONS.md 和 ai/AI_DESIGN.md。
+
+## 03
+Knowledge.vue 与 Network.vue 使用现有鉴权客户端。kb 负责课程范围和私有文件，parse_file 运行于受限子进程，entries 复用 ai，graph 提供邻接和路径，search 调用 embedding，统一使用 models/knowledge.py。详见 ai/RAG_DESIGN.md。
