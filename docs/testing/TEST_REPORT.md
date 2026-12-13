@@ -1,0 +1,34 @@
+# 第 01 阶段验证 · 2026-12-13
+
+Linux，Node 24.22.3，npm 11.19.1，Python 3.12.14，系统 Chromium。命令默认从项目根目录执行。测试仅使用临时输入和空 SQLite，未调用模型、未产生研究数据。
+
+|项目|实际命令或操作|结果|
+|---|---|---|
+|检查|pwd、ls -la、find、git status --short --branch、node -v、npm -v、python3 -V、python3 -m pip -V|初始工作区无有效仓库，独立子目录 git init|
+|依赖|python3 -m venv .venv、.venv/bin/python -m pip install -r backend/requirements.txt、.venv/bin/python -m pip check|成功，依赖一致|
+|复现安装|隔离副本 cp .env.example .env，bash scripts/setup.sh（指定本地 npm 缓存）|锁文件安装、db upgrade、npm ci 完成，94 个 npm 包|
+|前端|在 frontend 执行 npm run typecheck 和 npm run build|均退出 0，最终构建 8.77 秒|
+|迁移|scripts/api.sh db init、db revision --rev-id 0001 -m baseline、db upgrade、db downgrade base、db upgrade、db current、db check|0001 (head)，模型无待迁移差异。init 和 revision 仅首次生成时运行|
+|恢复|按 docs/DATABASE.md 在隔离副本用 sqlite3.Connection.backup，移走原库、升级、移走新库、复制备份、db current、db upgrade、PRAGMA integrity_check|恢复 0001，ok|
+|后端|cd backend 后 ../.venv/bin/python -m pytest -q|4 通过，含正常、404/405、503 和脱敏 500|
+|启动|scripts/api.sh run 和 frontend 下 npm run dev|5000 与 3000 监听成功|
+|连通|curl -i http://127.0.0.1:5000/api/health，curl -fsS http://127.0.0.1:3000/api/health|两端均返回 {"status":"ok"}，浏览器另断言代理响应 200 和页面服务在线|
+|忽略|git check-ignore .env .env.local data/learning.sqlite students/test.csv .venv/bin/python backups/a.bak frontend/dist/index.html frontend/node_modules/vue/package.json example.log|全部匹配，另查 .env.example 未被忽略|
+|日志|检查 Flask 输出中的 ERROR、Traceback 及 5xx|未发现，Werkzeug 提示开发服务器不适合生产|
+
+## 首轮失败与处理
+- 环境 pip 文件解释器失效，改用 Python 模块调用。默认缓存不可写，安装时禁用缓存或指定工作区缓存。
+- Vite 默认监听 ::1 导致 IPv4 连接被拒绝。显式绑定 127.0.0.1 后重测。
+- 首次构建遇到 Chat.vue 数组缺闭括号，修复后生产构建通过。证据详情选择器同时匹配按钮和抽屉标题，改用精确按钮角色。
+- 依赖安装提示 lucide-vue-next 已弃用，迁至 @lucide/vue。热切换后旧 Vite 预构建返回 504 Outdated Optimize Dep，三组导航控制台断言失败。重启 Vite 后重新执行整套测试。npm 提示 esbuild 安装脚本尚未显式列入 allowScripts，未阻止本次安装或构建。测试进程有终端颜色环境变量冲突提示。
+
+## 最终浏览器回归
+
+在 frontend 执行 `CHROMIUM_PATH=/usr/bin/chromium CAPTURE=1 npm test -- --output=../../work/last`，6 项通过，52.3 秒。
+
+- 1440×960、768×1024、390×844 各点击 36 个导航入口，核对标题、抽屉关闭、文档宽度不超视口。3 项均通过，导航期间控制台错误、警告和页面异常为零。逐页映射见 ../progress/PAGES.md。
+- 首次 Tab 焦点、目标确认、草稿、长公式预览与手机宽度、历史折叠、清空确认、证据详情通过。
+- 单独拦截一次健康请求模拟断线，重试走真实服务器并恢复在线。该负例不计入正常导航控制台统计。
+- 已有草稿时新问题替换确认通过。
+
+未验证实体设备、跨浏览器、完整键盘及读屏流程、性能、生产部署、PostgreSQL 与后续业务。视口断言不能替代人工可用性评审。
