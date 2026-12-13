@@ -58,3 +58,19 @@ Linux Python 3.12，临时 SQLite 和自编样例。开发前 9 项后端、类�
 - npm --prefix frontend run typecheck 与 npm --prefix frontend run build 成功，构建 25.53 秒。
 - CHROMIUM_PATH=/usr/bin/chromium bash scripts/browser-test.sh 原 8 项通过，加入上传、审核、降级检索及真实文件定位后 9 项通过，54.7 秒。含 1440、768、390 宽度导航和代理 health。颜色和非交互密码提示警告未影响运行。
 - git diff --check 通过。真实模型、向量、OCR、真实教材、人工质量集、实体 Windows 和生产负载未验证。图谱编辑、索引和人工核验表单未逐项浏览器点击。
+
+## 第 04 阶段实测（独立 SQLite 测试库）
+基线 92aa916，代码 0003，工作目录旧库 0002 未改动。原后端 16 项通过，类型检查通过，Chromium 9 项通过。以下为更新后结果。
+
+|实际命令或步骤|结果|
+|---|---|
+|.venv/bin/python -m pip check|通过，实际使用 SymPy 1.14.0 和 mpmath 1.3.0|
+|临时 DATABASE_URL 下 bash scripts/api.sh db upgrade、db downgrade 0003、db upgrade、db current、db check|旧会话保留，restricted 默认假，外键检查无异常，0004 head，无新差异。浏览器脚本另跑空库全链升级|
+|backend 中 ../.venv/bin/python -m pytest -q --tb=short|56 passed，52.87 秒。含权限、知识、结构校验、数学、历史、降级与幂等|
+|npm --prefix frontend run typecheck|通过，包含最新测试后再次运行通过|
+|npm --prefix frontend run build|通过，Vite 29.34 秒|
+|CHROMIUM_PATH=/usr/bin/chromium bash scripts/browser-test.sh|11 passed，44.3 秒。真实 Flask、Vite、健康检查和浏览器，1440×960、768×1024、390×844 路由。教学流程、无提示和 HTML/公式注入样例在默认视口|
+|git diff --check|通过|
+
+一次并发回归中固定等待两秒导致代理 500，Vite 日志为后端端口 ECONNREFUSED。脚本改成分别探测后端和代理后，10 项两次通过，新增安全用例后 11 项通过。非交互管理员初始化有 getpass 回显警告，仅使用一次性测试口令。
+本地真实运行 SymPy 和关键词。MOCK_TESTED 对话、结构化模型、模型冲突及候选引用使用模拟或替身，未对外付费。PENDING_REVIEW 连续与可导、链式法则两案例仍需教师审核。未验证真实模型、真实向量、OCR、授权教材质量、生产并发与安全、Windows 实机、PostgreSQL 和正式教学效果。

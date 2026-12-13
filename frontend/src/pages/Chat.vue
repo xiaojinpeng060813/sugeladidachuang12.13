@@ -90,25 +90,7 @@ function reset() {
         <p class="error" v-else-if="store.formula">
           公式无法解析，保留原文 {{ store.formula }}
         </p>
-        <p>图片、提示和以下学习操作尚未接入</p>
-        <div class="actions">
-          <button disabled><ImagePlus />题目图片</button
-          ><button disabled><Lightbulb />请求提示</button>
-        </div>
-        <div class="actions">
-          <button
-            disabled
-            v-for="name in [
-              '提交修正答案',
-              '标记当前困难',
-              '结束学习',
-              '保存学习记录',
-            ]"
-            :key="name"
-          >
-            {{ name }}
-          </button>
-        </div>
+        <small>图片识别尚未接入，请输入题目文字。</small>
       </Thread>
     </section>
     <section class="card module context">
@@ -116,8 +98,11 @@ function reset() {
         open
         v-for="[title, info] in [
           ['学习目标', store.goal || '尚未设置临时目标'],
-          ['知识依据', '关联定义和定理、教学资料来源尚未接入'],
-          ['提示信息', '分级提示尚未接入'],
+          ['知识依据', '新对话可关联课程。展开每轮依据查看来源和检索状态。'],
+          [
+            '提示信息',
+            'H 表示提供的帮助，D 表示追问难度。完整示范不计作独立掌握。',
+          ],
         ]"
         :key="title"
       >

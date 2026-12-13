@@ -12,7 +12,15 @@ api=$!
 API_PROXY=http://127.0.0.1:5117 frontend/node_modules/.bin/vite frontend --config frontend/vite.config.ts --port 3117 >"$tmp/ui.log" 2>&1 &
 ui=$!
 trap 'kill "$api" "$ui" 2>/dev/null || true' EXIT
-sleep 2
-kill -0 "$api" "$ui"
-curl -fsS http://127.0.0.1:3117/api/health
+wait_for_service() {
+  for attempt in {1..60}; do
+    kill -0 "$api" "$ui" || return 1
+    if curl --max-time 2 -fs "$1" >/dev/null; then return 0; fi
+    sleep 0.5
+  done
+  echo "Service unavailable: $1 (logs: $tmp)" >&2
+  return 1
+}
+wait_for_service http://127.0.0.1:5117/api/health
+wait_for_service http://127.0.0.1:3117/api/health
 TEST_URL=http://127.0.0.1:3117 npm --prefix frontend test

@@ -83,6 +83,9 @@ class Question(Active):
 
 
 class Conversation(Base):
+    course_id = db.Column(db.Integer, db.ForeignKey("course.id"), index=True)
+    chapter_id = db.Column(db.Integer, db.ForeignKey("chapter.id"))
+    restricted = db.Column(db.Boolean, nullable=False, server_default=db.false())
     account_id = fk("account")
     title = col(db.String(80))
     mode = col(db.String(12))
@@ -113,3 +116,16 @@ class Message(Base):
     mode = col(db.String(12))
     kind = col(db.String(20), default="text_latex")
     status = col(db.String(16))
+
+
+class TeachingTurn(Base):
+    __table_args__ = (db.UniqueConstraint("conversation_id", "nonce"),)
+    conversation_id = fk("conversation")
+    nonce = col(db.String(80))
+    action = col(db.String(20))
+    submission = col(db.JSON)
+    result = col(db.JSON, default=dict)
+    invocation_id = db.Column(db.Integer, db.ForeignKey("invocation.id"), unique=True)
+    student_id = db.Column(db.Integer, db.ForeignKey("message.id"))
+    assistant_id = db.Column(db.Integer, db.ForeignKey("message.id"))
+    updated = col(db.DateTime, default=now, onupdate=now)

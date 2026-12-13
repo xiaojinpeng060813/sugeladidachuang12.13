@@ -11,3 +11,6 @@ main.ts 进行身份恢复和导航守卫，api/client.ts 管理标签页凭证�
 
 ## 03
 Knowledge.vue 与 Network.vue 使用现有鉴权客户端。kb 负责课程范围和私有文件，parse_file 运行于受限子进程，entries 复用 ai，graph 提供邻接和路径，search 调用 embedding，统一使用 models/knowledge.py。详见 ai/RAG_DESIGN.md。
+
+## 04
+[教学引擎、数学工具及状态流](architecture/ARCHITECTURE.md)。

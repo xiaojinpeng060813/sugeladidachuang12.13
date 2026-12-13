@@ -6,15 +6,31 @@ export const useSession = defineStore("session", {
     goal: "",
     question: "",
     steps: "",
+    answer: "",
+    reason: "",
+    difficulty: "",
     formula: "",
   }),
   getters: {
     hasDraft: (state) =>
-      Boolean(state.question || state.steps || state.formula),
+      Boolean(
+        state.answer ||
+        state.reason ||
+        state.difficulty ||
+        state.question ||
+        state.steps ||
+        state.formula,
+      ),
   },
   actions: {
     clearDraft() {
-      this.question = this.steps = this.formula = "";
+      this.answer =
+        this.reason =
+        this.difficulty =
+        this.question =
+        this.steps =
+        this.formula =
+          "";
     },
     async check() {
       this.status = "连接中";

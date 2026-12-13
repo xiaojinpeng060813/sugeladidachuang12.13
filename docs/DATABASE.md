@@ -42,3 +42,6 @@ course ||--o{ record : audits
 course ||--o{ search_run : retrieves
 course ||--o{ benchmark : labels
 ```
+
+## 04
+当前目标 0004，见 [教学轮次和保留策略](database/DATABASE_DESIGN.md)。

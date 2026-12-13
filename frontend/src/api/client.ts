@@ -35,6 +35,8 @@ export function allowed(path: string) {
 }
 export function signOut() {
   sessionStorage.removeItem("session");
+  for (const key of Object.keys(sessionStorage))
+    if (key.startsWith("pendingTurn:")) sessionStorage.removeItem(key);
   user.value = undefined;
   location.replace("/login");
 }

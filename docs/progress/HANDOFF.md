@@ -13,3 +13,9 @@
 
 ## 04 接手
 对话发送前确认会话所有权及课程权限，调用 api/search.py 的 search(cid,q,mode,k,chapter)，先 scope(cid,False) 并提交检索事务。仅将返回且仍发布的必要知识送模型。保存消息 ID、实际 sent 和 cited，服务端对照本次结果 ID 与版本白名单重验，引用文字只读 source。无依据或定位不全时请求补充。03 不自动接管聊天。
+
+## 第 05 阶段从这里接续
+1. 以 0004 迁移为基线。按 conversation.account_id 和 teaching_turn.id 排序，建议以轮次 ID + 事件种类做唯一键。submission 是输入，student_id、assistant_id 指向消息。旧会话无轮次时记未知。
+2. 分开记录首次提交、首次有答案、追问、主动请求提示、困难标记、修正与结束。h 是本轮已给帮助，prior_help 是此前峰值，d 是难度。after_prompt 标记明确提交的修正，普通 answer 也可能含改答。H5 之后正确不能推定独立掌握。
+3. 仅对 check 指定的表达式解释 math。review、错误、条件不足和未知不计错题。knowledge、sources 需复核版本，不能将检索相关一概视作学习证据。受限 H0 回答要另行验证。
+4. 按 mode、调用状态、local_policy、演示账号和研究授权分流。排除 mock、测试库、失败和拒绝请求，不输出原文或身份字段。无同意机制前不生成正式研究数据。再建立无提示迁移任务，验证后更新画像。03 六项遗留与教师审核见 KNOWN_ISSUES.md。

@@ -59,3 +59,6 @@ POST /api/sessions/3/messages
 |/evaluate|q、可选 chapter、labels 相关 ID 数组创建标注；id、k、mode 执行返回检索及 metrics；run 检索 ID、judgments 布尔字典登记人工核验|
 
 示例请求 POST /api/kb/1/search，JSON 为 `{"q":"连续","mode":"混合","k":5}`。未配向量且未命中时 mode 为关键词降级，error 为语义服务未配置，results 为空数组。
+
+## 04
+[对话、修正、核验与会话控制](api/API_SPEC.md) 取代旧消息接口说明，旧 content 请求仍可用。

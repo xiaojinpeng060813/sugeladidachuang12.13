@@ -28,3 +28,8 @@
 |record|kind、subject 索引，按类别指向知识、资料、片段、图谱或评估，data 为版本快照或任务审计|
 |search_run|summary 查询哈希，data 含过滤、排序、来源、配置、错误|
 |benchmark|query 查询文本，data 保存章节、人工相关 ID；运行与核验见 record|
+
+## 0004
+conversation 新增 course_id、chapter_id 可空外键与 restricted 非空布尔。账号由 account_id 关联。自由题暂不绑定题库任务。
+teaching_turn 含 id、created、updated、conversation_id、nonce（会话内唯一）、action、submission（各字段原文）、result（结构化快照）。student_id 和 assistant_id 引用 message，非用户 ID。invocation_id 唯一关联模型、用量、版本和错误，控制动作允许空关联。
+result 保存 problem、goal、strategy、phase、h/d、prior_help、requested、after_prompt、correction、steps、facts、issues、sufficient、clarify、review、advance、knowledge、retrieval、sources、citations、math、check、mode、rules、prompt 等。控制、拒绝和失败结果仅存适用字段。model_proposal 仅内部审计。
