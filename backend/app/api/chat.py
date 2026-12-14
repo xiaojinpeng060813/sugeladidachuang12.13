@@ -1,3 +1,4 @@
+from ..services.profile import enabled, chat_event
 from flask import g, abort, request
 from . import teaching
 from . import api
@@ -68,6 +69,9 @@ def sessions():
         mode=d["mode"],
     )
     db.session.add(c)
+    if enabled():
+        db.session.flush()
+        chat_event(c, "开始会话", "start")
     commit()
     return summary(c), 201
 

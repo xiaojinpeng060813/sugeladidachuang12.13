@@ -1,3 +1,4 @@
+from ..services.profile import submitted, replied
 from datetime import timedelta
 import secrets
 from flask import abort
@@ -201,6 +202,7 @@ def submit(c):
                 + (previous[-1].result["goal"] if previous else "暂无")
                 + "。帮助后的表现不代表独立掌握。",
             )
+        submitted(c, turn, previous)
         commit()
         return turn.result
     if (action == "hint" and not tutor.cap(c.restricted)) or (
@@ -278,6 +280,7 @@ def submit(c):
                 dict(role=m.role, content=m.content)
                 for m in reversed(legacy.order_by(Message.id.desc()).limit(8).all())
             ]
+    submitted(c, turn, previous)
     peak = max([t.result["h"] for t in previous] + [0])
     commit()
     rid, items, evidence = retrieve(c, problem, d)
@@ -352,6 +355,7 @@ def submit(c):
     c.status = "open"
     c.updated = call.ended = now()
     call.latency_ms = int((call.ended - call.created).total_seconds() * 1000)
+    replied(c, turn, call, previous)
     commit()
     return public(c, turn.result), 502 if failure else 201
 

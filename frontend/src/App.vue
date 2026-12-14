@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Tracking from "./components/Tracking.vue";
 import { allowed, user, save, signOut } from "./api/client";
 import { ElMessage } from "element-plus";
 async function logout() {
@@ -111,6 +112,22 @@ store.check();
           </details>
         </header>
         <main :class="{ wide: page.path === '/chat' }">
+          <Tracking
+            v-if="
+              user &&
+              [
+                '/chat',
+                '/profile',
+                '/recommend',
+                '/records',
+                '/practice',
+                '/courses',
+                '/graph',
+                '/chapters',
+              ].includes(route.path)
+            "
+            :key="route.fullPath"
+          />
           <RouterView :key="route.fullPath" />
         </main>
       </div></div

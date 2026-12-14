@@ -1,3 +1,4 @@
+from ..models.learning import Approval
 from flask import request, g, abort
 from . import api
 from .auth import body, commit, listing, require, string
@@ -51,7 +52,16 @@ def library(resource, key=None):
         if model != Course:
             query = query.filter(Chapter.active)
         if model == Question:
-            query = query.filter(Question.active)
+            query = query.filter(
+                Question.active,
+                ~Question.id.in_(
+                    db.select(Approval.question_id).where(
+                        Approval.purpose.in_(
+                            ["迁移练习", "禁用", "研究专用", "无提示独立练习"]
+                        )
+                    )
+                ),
+            )
     row = None
     if key is not None:
         row = query.filter(model.id == key).first()

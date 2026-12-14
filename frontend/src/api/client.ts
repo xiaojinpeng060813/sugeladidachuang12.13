@@ -24,6 +24,7 @@ export function allowed(path: string) {
         "/admin",
         "/admin/courses",
         "/admin/questions",
+        "/admin/stats",
         "/admin/books",
         "/admin/entries",
         "/admin/review",

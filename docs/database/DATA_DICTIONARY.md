@@ -33,3 +33,11 @@
 conversation 新增 course_id、chapter_id 可空外键与 restricted 非空布尔。账号由 account_id 关联。自由题暂不绑定题库任务。
 teaching_turn 含 id、created、updated、conversation_id、nonce（会话内唯一）、action、submission（各字段原文）、result（结构化快照）。student_id 和 assistant_id 引用 message，非用户 ID。invocation_id 唯一关联模型、用量、版本和错误，控制动作允许空关联。
 result 保存 problem、goal、strategy、phase、h/d、prior_help、requested、after_prompt、correction、steps、facts、issues、sufficient、clarify、review、advance、knowledge、retrieval、sources、citations、math、check、mode、rules、prompt 等。控制、拒绝和失败结果仅存适用字段。model_proposal 仅内部审计。
+
+## 0005
+沿用 Base.id 与 created UTC。owner/actor 指向账号。外键有索引，事件按 owner+created+id 查询并约束 owner+nonce 唯一。
+- notice 保存 enabled 和告知 version。policy 保存 params、actor、reason、stage、locked 预留。id 为参数版本，created 为发布时刻。
+- approval 追加 question_id、entry_id、审核人、purpose、题组 family、题目 fingerprint、知识版本。最新审核有效。
+- learning_event、evidence、snapshot、recommendation 共用 owner、dataset、course_id、entry_id。事件关联见 research/EVENT_DICTIONARY.md。evidence.event_id 唯一，data 保存六维证据。
+- snapshot 保存 previous、policy_id、cutoff、state、replay、actor 和 data 内的事件、证据、解释与时间估计。最新非 replay 行即当前快照。
+- recommendation 的 approval_id 可空，snapshot_id 为输入，after_id 为完成后快照，basis 存依据与提示上限，kind、reason、state、due、policy_id、result 存类别、理由、进度、建议时间、版本和结果。

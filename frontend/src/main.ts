@@ -1,7 +1,7 @@
 import { allowed, user, request, type User } from "./api/client";
 import { ElMessage } from "element-plus";
 import Account from "./pages/Account.vue";
-import Library from "./pages/Library.vue";
+const Library = () => import("./pages/Library.vue");
 import Desk from "./pages/Desk.vue";
 import { createApp, type Component } from "vue";
 import { createPinia } from "pinia";
@@ -38,6 +38,11 @@ const views: Record<string, Component> = {
   "/history": Desk,
   "/": Home,
   "/chat": () => import("./pages/Chat.vue"),
+  "/records": () => import("./pages/Profile.vue"),
+  "/recommend": () => import("./pages/Profile.vue"),
+  "/admin/stats": () => import("./pages/Profile.vue"),
+  "/admin/profile": () => import("./pages/Profile.vue"),
+  "/admin/recommend": () => import("./pages/Profile.vue"),
   "/profile": () => import("./pages/Profile.vue"),
 };
 const router = createRouter({

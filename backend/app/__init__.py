@@ -5,7 +5,7 @@ from flask_migrate import Migrate
 from .api import api
 from .config import Config, ROOT
 from .models import db
-from .models import knowledge
+from .models import knowledge, learning
 from .utils.errors import handle_error
 
 
@@ -17,7 +17,7 @@ def create_app(overrides=None):
     (ROOT / "data").mkdir(exist_ok=True)
     db.init_app(app)
     Migrate(app, db, directory=str(ROOT / "backend" / "migrations"))
-    from .api import library, chat, search
+    from .api import library, chat, search, learning
     from .api.auth import init_admin
 
     app.cli.add_command(init_admin)

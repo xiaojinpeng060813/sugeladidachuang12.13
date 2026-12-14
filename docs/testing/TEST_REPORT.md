@@ -74,3 +74,18 @@ Linux Python 3.12，临时 SQLite 和自编样例。开发前 9 项后端、类�
 
 一次并发回归中固定等待两秒导致代理 500，Vite 日志为后端端口 ECONNREFUSED。脚本改成分别探测后端和代理后，10 项两次通过，新增安全用例后 11 项通过。非交互管理员初始化有 getpass 回显警告，仅使用一次性测试口令。
 本地真实运行 SymPy 和关键词。MOCK_TESTED 对话、结构化模型、模型冲突及候选引用使用模拟或替身，未对外付费。PENDING_REVIEW 连续与可导、链式法则两案例仍需教师审核。未验证真实模型、真实向量、OCR、授权教材质量、生产并发与安全、Windows 实机、PostgreSQL 和正式教学效果。
+
+## 第 05 阶段 2026-12-14
+基线 f1520ba。项目开发库 db current 为 0002，未对它执行迁移。基线后端 56 项、Chromium 11 项、类型检查均通过。工作区没有 PROJECT_MASTER.md、AGENTS.md 或旧 research 三文档。保留前四个迁移。
+
+|实际命令|最终结果|
+|---|---|
+|backend 中 ../.venv/bin/python -m pytest -q --tb=short|75 passed，63.01 秒，含 19 项新增测试|
+|npm --prefix frontend run typecheck|退出码 0|
+|npm --prefix frontend run build|成功 21.48 秒，主 JS 228.81 kB|
+|CHROMIUM_PATH=/usr/bin/chromium bash scripts/browser-test.sh|12 passed，53.1 秒。真实本地 API、临时 SQLite、Chromium 1440/768/390 导航及手机作答回看。模型为 mock|
+|隔离 DATABASE_URL，bash scripts/api.sh db upgrade、db downgrade 0004、db upgrade、db check|0005，模拟旧账号和会话保留，PRAGMA foreign_key_check 空，无待生成差异|
+|git diff --check|通过|
+
+首次迁移初始 JSON 被解释成绑定参数，修正后改用新的隔离库重跑。画像在课程有知识但无快照时入口消失，已修复并重跑。测试夹具的提取文字与原文不符返回 400，改用真实片段后重跑。主包原先超过 500 kB，拆分题库页面后解决。测试脚本非交互创建临时管理员存在 getpass 警告。
+未验证 Windows 实机、实体手机、PostgreSQL、生产并发、真实教学模型、向量、OCR、实际教学效果、全套人工题审、正式研究流程及大样本统计。浏览器未逐个触发所有错误分支。规则轨迹为合成测试，不能作为研究结论。

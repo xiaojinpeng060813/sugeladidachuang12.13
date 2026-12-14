@@ -19,3 +19,7 @@
 2. 分开记录首次提交、首次有答案、追问、主动请求提示、困难标记、修正与结束。h 是本轮已给帮助，prior_help 是此前峰值，d 是难度。after_prompt 标记明确提交的修正，普通 answer 也可能含改答。H5 之后正确不能推定独立掌握。
 3. 仅对 check 指定的表达式解释 math。review、错误、条件不足和未知不计错题。knowledge、sources 需复核版本，不能将检索相关一概视作学习证据。受限 H0 回答要另行验证。
 4. 按 mode、调用状态、local_policy、演示账号和研究授权分流。排除 mock、测试库、失败和拒绝请求，不输出原文或身份字段。无同意机制前不生成正式研究数据。再建立无提示迁移任务，验证后更新画像。03 六项遗留与教师审核见 KNOWN_ISSUES.md。
+
+## 05 → 06
+从 0005 接续。先建立受控的 account 与 participant 映射和授权范围，再按预登记冻结参数、题组、实验条件和时间边界。不要把 notice 当研究同意。未建立正式研究队列前，不将任何现有数据自动转入实验。
+使用 learning_event.owner 与 id 跟踪原始行为。按 turn_id 关联 teaching_turn，任务按 task_id 关联 recommendation。evidence.event_id 为判断来源。snapshot.data.events 和 cutoff 为输入边界。排除 replay 比较记录、未审核题、测试和模拟，按画像与推荐版本分层。推荐后结果经 after_id 指向后续快照，观察差异不能推断因果。导出前去标识、检查小样本、审计访问与保留期限。

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReviewQuestion from "../components/ReviewQuestion.vue";
 import { ref } from "vue";
 import { useRoute } from "vue-router";
 import type { Page } from "../catalog";
@@ -108,7 +109,9 @@ load();
     <p v-if="query.course_id">课程 #{{ query.course_id }}</p>
     <p v-if="query.chapter_id">章节 #{{ query.chapter_id }}</p>
     <p v-if="questions && !manage">
-      可浏览题目。独立验证和评分将在第 04 阶段接入。
+      可浏览普通题目。<RouterLink to="/recommend"
+        >进入学习推荐，开始审核过的练习</RouterLink
+      >
     </p>
     <form class="actions" @submit.prevent="load()">
       <input
@@ -135,6 +138,7 @@ load();
         :to="'/graph?course=' + r.id"
         >搜索知识与图谱</RouterLink
       >
+      <ReviewQuestion v-if="manage && questions && r.id" :qid="r.id" />
       <details v-if="manage && questions">
         <summary>参考答案和解析</summary>
         <MathText :text="(r.answer || '') + '\n' + (r.explanation || '')" />
