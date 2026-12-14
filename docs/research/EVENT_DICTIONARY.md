@@ -14,3 +14,6 @@
 owner 与 nonce 唯一。UI 使用 UUID，教学使用会话与轮次，任务按状态转移和动作去重。页面上报不能指定等级、结论和用户。页面通知可能因断网、关闭或切换路由丢失。无开始、离开未返回、超限、异常顺序时长未知。
 
 dataset 由服务器设置。mock 教学不生成画像。test（测试进程）、demo（demo_ 账号）、pilot（LEARNING_COHORT=pilot）、development 各自使用隔离的练习快照。仅 APP_ENV=production 的普通 live 数据进入日常汇总。正式研究数据、participant、分组、固定实验模式和导出尚未启用。第六阶段通过 owner 的受控映射接入。禁止用真实身份运行开发示例。
+
+## 06 启用范围
+替代上文未启用说明。仅显式参加的测评写 research 或 synthetic 事件，study_trace 关联测评。开始测评、作答、修订、暂停、恢复、提示、知识、解析、拦截帮助、核验、研究画像、干预题序、完成测评复用 learning_event。服务端生成 nonce、UTC 时间及关联版本。外部功能拦截另记 study_log，不记录请求体。退出不再采集。

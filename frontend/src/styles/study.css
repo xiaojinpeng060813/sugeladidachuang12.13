@@ -1,0 +1,76 @@
+.study {
+  max-width: 1080px;
+  overflow-wrap: anywhere;
+}
+.study fieldset {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.study .module,
+.study details {
+  margin: 16px 0;
+}
+.study .block {
+  padding: 16px 0;
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.study .cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 0 18px;
+}
+.study .check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+  min-height: 42px;
+}
+.study [type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.study summary {
+  color: var(--primary);
+  min-height: 42px;
+  cursor: pointer;
+}
+.study summary::before {
+  content: "＋ ";
+  margin-right: 8px;
+}
+.study details[open] > summary::before {
+  content: "− ";
+}
+.study pre {
+  white-space: pre-wrap;
+  background: var(--page);
+  padding: 12px;
+  border-radius: 10px;
+  max-height: 320px;
+  overflow: auto;
+}
+.study .tag {
+  display: inline-block;
+  height: auto;
+}
+.study .error {
+  color: #aa2424;
+}
+.study p {
+  margin: 5px 0;
+}
+.study textarea {
+  min-height: 90px;
+}
+.study .module h2 {
+  margin: 10px 0;
+}
+.study .actions > button {
+  min-height: 44px;
+}

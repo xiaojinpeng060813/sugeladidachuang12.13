@@ -7,3 +7,6 @@ open → sending → open，open ↔ paused，open → ended。发送中断超�
 
 ## 05 教学证据
 Tracking.vue → notice / events。教学提交和回复在各自业务事务内写事件。题目审核使用新增的 approval，课程知识和图谱仍以 03 发布过滤为准。services/profile.py 以事件为依据写 evidence，按截止时间生成 snapshot。services/recommend.py 从画像、先修关系和题审生成任务，练习提交由现有数学子进程核验，追加证据、完成事件和新快照。重算结果独立保存。同步处理适合小规模试用，大规模批量任务尚未启用。
+
+## 06 受控实验
+auth.authenticate → assessments.restrict → 项目归属或身份映射 → 方案与时间窗校验 → sitting + study_trace → learning_event → study_evidence 调用 profile.project → 快照与题序后续记录。研究 POST 对项目行加锁，SQLite 用同值更新取得写锁。测评同步调用受限数学子进程。extracts 仅遍历关联事件，使用字段白名单、内存压缩、摘要及定时失效。下载重新校验权限。禁止将日常历史按账号自动迁入研究。

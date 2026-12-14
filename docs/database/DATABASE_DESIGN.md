@@ -20,3 +20,21 @@ approval o|--o{ recommendation : permits
 recommendation o|--o{ learning_event : tracks
 ```
 退出仅撤销登录，停采不删除历史。事件不提供原地修改接口。更正需审计、追加修订并重算，自动修订和删除流程待建设。正式采集前确认授权、保留期、退出和销毁流程。
+
+## 06 增量 0006
+```mermaid
+erDiagram
+account ||--o{ study : owns
+study ||--|{ protocol : versions
+policy ||--o{ protocol : freezes
+study ||--o{ subject : invites
+subject ||--|| identity_link : maps
+account ||--o{ identity_link : links
+subject ||--o{ sitting : attempts
+sitting ||--o{ study_trace : collects
+learning_event ||--o| study_trace : references
+study ||--o{ study_log : audits
+study_log ||--o{ finding : detects
+study ||--o{ extract : exports
+```
+新增九表。禁改 0001–0005。升级前停服做一致备份。回退优先恢复备份，downgrade 会丢失新增表，且关联学习数据可能留在旧表，不能作为正式数据清除手段。

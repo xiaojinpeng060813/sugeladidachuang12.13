@@ -102,7 +102,8 @@ def events():
         if not timedelta(0) < until - since <= timedelta(days=366):
             abort(400)
         q = Event.query.filter_by(owner=g.user.id).filter(
-            Event.created.between(since, until)
+            Event.created.between(since, until),
+            ~Event.dataset.in_(["research", "synthetic"]),
         )
         if "dataset" in request.args:
             q = q.filter_by(dataset=request.args["dataset"])
@@ -292,6 +293,11 @@ def review_question(qid):
         d = body("entry", "purpose", "family")
         k = number(d.get("entry"))
         purpose = d.get("purpose")
+        if (
+            purpose not in ("研究专用", "禁用")
+            and Approval.query.filter_by(question_id=qid, purpose="研究专用").first()
+        ):
+            abort(409)
         if k not in items or purpose not in PURPOSES:
             abort(400)
         if purpose not in ("禁用", "研究专用") and (
@@ -372,6 +378,8 @@ def replay():
     require("admin")
     d = body("snapshot", "policy")
     old = db.get_or_404(Snapshot, number(d.get("snapshot")))
+    if old.dataset.startswith("study:"):
+        abort(403)
     rule = db.get_or_404(Policy, number(d.get("policy")))
     if (
         Snapshot.query.filter_by(actor=g.user.id, replay=True)

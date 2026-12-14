@@ -89,3 +89,20 @@ Linux Python 3.12，临时 SQLite 和自编样例。开发前 9 项后端、类�
 
 首次迁移初始 JSON 被解释成绑定参数，修正后改用新的隔离库重跑。画像在课程有知识但无快照时入口消失，已修复并重跑。测试夹具的提取文字与原文不符返回 400，改用真实片段后重跑。主包原先超过 500 kB，拆分题库页面后解决。测试脚本非交互创建临时管理员存在 getpass 警告。
 未验证 Windows 实机、实体手机、PostgreSQL、生产并发、真实教学模型、向量、OCR、实际教学效果、全套人工题审、正式研究流程及大样本统计。浏览器未逐个触发所有错误分支。规则轨迹为合成测试，不能作为研究结论。
+
+## 06 · 2026-12-14 合成验证
+Linux、Python 3.12、SQLite、系统 Chromium，复用已有虚拟环境与 node_modules。未调用外部模型。初始 main 8c54c27，本地开发库 db current 为 0002，未在原库做迁移。仓库未发现 AGENTS.md、PROJECT_MASTER.md。
+
+|实际命令（项目根目录）|结果|
+|---|---|
+|(cd backend && ../.venv/bin/python -m pytest -q --tb=short)|基线 75 passed。首次集成 84 passed。最终全量 88 passed，101.68 秒，不含运行中另新增的升级测试|
+|(cd backend && ../.venv/bin/python -m pytest tests/test_research.py -q -x --tb=short)|13 passed，合成测试，含分配、延迟、退出、审核漂移、权限、审计、故障注入、501 行分页。后续缺席处理与跨接口限制在最终全量中验证|
+|(cd backend && ../.venv/bin/python -m pytest tests/test_upgrade06.py -q --tb=short)|另跑 1 passed。向 0005 写合成账号、告知、事件，升级后逐行比较上述三表与 policy，外键检查无异常，无自动项目|
+|DATABASE_URL=sqlite:////tmp/phase06new.sqlite bash scripts/api.sh db upgrade|隔离库先升级至 0005，新增迁移后升级至 0006|
+|同库 bash scripts/api.sh db migrate -m research --rev-id 0006，随后 upgrade、db check|生成增量迁移，check 无新差异。不要在已有迁移的交付版本重新生成|
+|npm --prefix frontend run typecheck 和 npm --prefix frontend run build|基线和最终均通过，最终构建 25.23 秒|
+|CHROMIUM_PATH=/usr/bin/chromium bash scripts/browser-test.sh|基线 12 passed，最终 13 passed。桌面 1440、平板 768、手机 390 路由回归。新流程使用 1280 研究端与 390 学生端，合成建项、同意、固定干预、核查和下载，后端运行日志未见 500|
+|CHROMIUM_PATH=/usr/bin/chromium bash scripts/browser-test.sh research.spec.ts|定位修正后 1 passed。浏览器脚本使用临时库、随机口令和合成数据。非交互 getpass 和颜色环境提示不影响结果|
+|git diff --check|通过|
+
+初始 Flask manage 端点重名，改为 manage_study。故障注入路径误指蓝图，改为模块引用。Vue 标签未闭合及重复 run 包装导致类型报错，已修复。首次浏览器集成 12 通过 1 失败，课程选择器精确文本超时，调整定位并保留切课前阶段配置，单项及全量重跑通过。未实测 Windows、物理手机、真实随访、正式研究数据、PostgreSQL、多机并发、外部模型、生产部署与全面安全审计。未覆盖每一种质量异常及所有错误页面。

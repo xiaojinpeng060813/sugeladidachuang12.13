@@ -23,4 +23,4 @@ wait_for_service() {
 }
 wait_for_service http://127.0.0.1:5117/api/health
 wait_for_service http://127.0.0.1:3117/api/health
-TEST_URL=http://127.0.0.1:3117 npm --prefix frontend test
+TEST_URL=http://127.0.0.1:3117 npm --prefix frontend test -- "$@"

@@ -30,3 +30,26 @@ POST 同一路径。每次新动作生成 nonce（最多 80 字），网络重�
 |POST replay|管理员提交 snapshot、policy，返回 before、after、cutoff 及比较记录编号。每人每分钟最多 10 次|
 
 400 参数错误，403 未开启或无权，404 资源不可见，409 内容或状态失效，422 参考答案不受支持，429 重算过频，503 产品规则不可用。个人数据不对其他学生开放。
+
+## 06 项目与测评
+共同前缀 /api，Bearer 登录，JSON，UTC 时间以 Z 结尾。R 为有 researcher 角色的创建者，S 为本人映射的纯学生账号，研究角色无权管理其他人的项目。读请求除审计外可重试。成功默认 200，错误返回 error 名称。400 参数、401 未登录、403 越权或条件不允许、404 资源不可见、409 状态/版本/唯一冲突、410 超窗或文件失效、413 超限、422 题目/名单/分层不可用、500 生成失败、503 策略不可用。均为本地同步处理，不访问付费模型。除指明的批处理外均为单项目或本人操作。
+
+|方法与路径|权限和输入|响应与重试|
+|---|---|---|
+|GET /studies|researcher|items 仅本人项目摘要 id、name、course_id、version、dataset、state、locked、created、updated|
+|GET /studies/pool/{cid}|researcher，活跃课|items 研究题编号、题组、审核编号、指纹及知识版本，不返回答案|
+|POST /studies|researcher，course、config、dataset 默认 synthetic，research 限 live|201 项目摘要，不自动重试|
+|GET /studies/{id}|R|摘要、next、versions、subjects（化名、同意、进度、组别、延迟安排）、audit 最近200条、issues、jobs，写查阅日志|
+|POST /studies/{id}/manage|R，version、action、reason 及下述操作字段|项目摘要。版本不符拒绝，批量邀请去重，分组不可重复，其他动作先查询状态再重试|
+|GET /my-studies|登录本人|items 仅本人项目说明、同意版本、stage、progress、window、status，不返回待考题干|
+|POST /my-studies/{id}|S，version、action，测评带 stage|开始返回 questions、answers、deadline、h、knowledge、adaptive，帮助返回 reply、h、d，其余返回当前进度。提交逐题本地核验，每阶段最多20题|
+|POST /studies/{id}/quality|R，空对象全项目批查，或 issue、note|run、count 或 ok，每次追加检查或备注审计|
+|GET /studies/{id}/dictionary|R|tables、fields、required，变量释义及类型|
+|POST /studies/{id}/extract|R，table、fields 数组、format、page、start/end 可空、synthetic、preview、purpose|默认预览 rows 前3行、dictionary、filters、more。preview=false 需用途，批量500行，返回 id、state、digest。重复生成独立任务，失败无下载。状态通过项目详情 jobs 查询|
+|GET /studies/{id}/file/{job}|R 且任务创建者，15分钟内|ZIP 二进制，重复下载均审计|
+
+config 必填 name、description、goal、retention、form、consent、design、start、end、method、missing、arms、stages。可选 notes、delayHours、cuts。method 取随机/分层/人工/导入，missing 取单列/阻止。分层指定递增整数切点 1–99。arms 为 1–12 项 {name,h,content?,adaptive?,knowledge?}，h 为服务端允许的 0–5。stages 按前测、干预、后测、延迟测试键配置 {ids,minutes,start,end}，每阶段 1–20 题、1–1440 分钟。干预必需，分层或自适应须前测。
+
+manage.action 取 next 中的状态名或锁定、编辑/新版本（config）、纳入（users 最多200个账号）、分组（人工/导入附 assign 化名到条件名映射）、调整（code、arm）、记录缺席（code）。审批依据写 reason，不能用测试说明冒充真实审批。
+
+参与动作包含已同意、未同意、撤回（可附 reason）、开始（含恢复）、暂停/保存/提交（answers 为题号字符串到表达式，每题至多500字符）、提示/解析/知识（question 为整数）。相同同意和撤回幂等，重复开始返回原进度，草稿仅追记变化，重复提交不覆盖，不自动重试帮助。撤回可在项目结束后执行。调用示例和错误测试见 backend/tests/test_research.py。

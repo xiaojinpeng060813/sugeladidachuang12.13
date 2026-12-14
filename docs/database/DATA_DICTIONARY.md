@@ -41,3 +41,10 @@ result 保存 problem、goal、strategy、phase、h/d、prior_help、requested�
 - learning_event、evidence、snapshot、recommendation 共用 owner、dataset、course_id、entry_id。事件关联见 research/EVENT_DICTIONARY.md。evidence.event_id 唯一，data 保存六维证据。
 - snapshot 保存 previous、policy_id、cutoff、state、replay、actor 和 data 内的事件、证据、解释与时间估计。最新非 replay 行即当前快照。
 - recommendation 的 approval_id 可空，snapshot_id 为输入，after_id 为完成后快照，basis 存依据与提示上限，kind、reason、state、due、policy_id、result 存类别、理由、进度、建议时间、版本和结果。
+
+## 06 · 主键 id 与 UTC created 沿用 Base，外键建索引
+- study.owner/course_id、dataset、state、version、locked、updated。protocol 按 study_id+version 唯一，policy_id 指向固定规则，config 存阶段、条件、题审及工具版本，actor/reason 记录变更。
+- subject.code 唯一化名，version、dataset、consent、agreed、withdrawn、included、arm、updated 表示归属和状态。identity_link.subject_id 唯一，study_id+account_id 唯一。
+- sitting.subject_id+stage 唯一。deadline、finished、gap、state、answers 和 grades 分别为截止、实际提交、间隔秒、进度、按题草稿和核验。study_trace.event_id 唯一关联 sitting_id。learning_event.meta 保存版本、题审、条件及事件特有修订、回复或快照引用，原文受限。
+- study_log 的 actor 或 subject_id 区分角色，action、version、detail 记录批准、同意、分配输入输出、调整和访问。finding.run 指向核查日志，rule、issue、ref、note 表示规则、异常、关联、处理意见，非空为已备注。
+- extract 按项目和 actor 限定，filters、purpose、state、expires、digest、payload 对应筛选、用途、状态、截止、SHA-256 和受限 ZIP。研究 evidence、snapshot、recommendation 按 study:项目号隔离。

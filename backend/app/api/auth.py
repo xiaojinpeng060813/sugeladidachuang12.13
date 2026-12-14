@@ -66,6 +66,9 @@ def authenticate():
     g.user = db.session.get(Account, g.login.account_id)
     if not g.user.active:
         abort(401)
+    from .assessments import restrict
+
+    restrict()
 
 
 def credentials(username, password):
